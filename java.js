@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
         el.style.height = Math.max(6, pieceH - 2) + 'px';
         el.style.left = rect.left + c * pieceW + 'px';
         el.style.top = rect.top + r * pieceH + 'px';
-        el.style.background = (r + c) % 2 === 0 ? '#d1f6e3' : '#03511e';
+        el.style.background = (r + c) % 2 === 0 ? '#fef6d4' : '#F5CD2F';
         shardLayer.appendChild(el);
 
         const dirX = (c - (cols - 1) / 2) * 1.4 + (Math.random() - 0.5) * 2;
