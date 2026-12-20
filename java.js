@@ -1,7 +1,23 @@
-// animasi nav
+// animasi nav dan interaksi halaman
 document.addEventListener('DOMContentLoaded', () => {
-  const navLinks = document.querySelectorAll('nav > *');
+  const navLinks = document.querySelectorAll('nav a');
   const statusText = document.getElementById('statusText');
+  const currentYear = document.getElementById('currentYear');
+  const pesanInput = document.getElementById('pesan');
+  const charCount = document.getElementById('charCount');
+  const contactForm = document.getElementById('contactForm');
+  const formMessage = document.getElementById('formMessage');
+  const backToTopButton = document.getElementById('backtotop');
+
+  if (currentYear) {
+    currentYear.textContent = new Date().getFullYear();
+  }
+
+  if (backToTopButton) {
+    backToTopButton.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
 
   const shardLayer = document.createElement('div');
   shardLayer.className = 'shard-layer';
@@ -101,14 +117,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  const contactForm = document.querySelector('form');
+  if (pesanInput && charCount) {
+    pesanInput.addEventListener('input', () => {
+      charCount.textContent = `${pesanInput.value.length}/300 karakter`;
+    });
+  }
+
   if (contactForm) {
     contactForm.addEventListener('submit', (event) => {
       event.preventDefault();
+      const nama = document.getElementById('nama')?.value.trim() || 'Teman';
+      if (formMessage) {
+        formMessage.textContent = `Terima kasih, ${nama}! Pesan kamu sudah tercatat.`;
+      }
+      contactForm.reset();
+      if (charCount) charCount.textContent = '0/300 karakter';
     });
   }
 });
-
-// tahun otomatis
-const currentYear = document.getElementById("currentYear");
-currentYear.textContent = new Date().getFullYear();
