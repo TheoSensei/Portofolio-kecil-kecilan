@@ -22,6 +22,11 @@ html {
   scroll-behavior: smooth;
 }
 
+.hero,
+.content {
+  scroll-margin-top: 80px;
+}
+
 body {
   top: 0;
   font-family: fredoka, sans-serif;
@@ -820,6 +825,11 @@ button:hover {
 }
 
 @media (max-width: 800px) {
+  .hero,
+  .content {
+    scroll-margin-top: 112px;
+  }
+
   .logo {
     gap: 12px;
     justify-content: center;
