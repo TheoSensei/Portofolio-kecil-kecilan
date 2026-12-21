@@ -10,6 +10,62 @@ document.addEventListener('DOMContentLoaded', () => {
   const backToTopButton = document.getElementById('backtotop');
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  const settingsToggle = document.getElementById('settingsToggle');
+  const settingsPanel = document.getElementById('settingsPanel');
+  const darkModeToggle = document.getElementById('darkModeToggle');
+  const themeStatusText = document.getElementById('themeStatusText');
+
+  const applyTheme = (isDark) => {
+    const theme = isDark ? 'dark' : 'light';
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    document.body.dataset.theme = theme;
+    if (darkModeToggle) {
+      darkModeToggle.checked = isDark;
+      darkModeToggle.setAttribute('aria-checked', String(isDark));
+    }
+    if (themeStatusText) {
+      themeStatusText.textContent = isDark ? 'Tema gelap aktif' : 'Tema terang aktif';
+    }
+  };
+
+  let savedTheme = null;
+  try {
+    savedTheme = localStorage.getItem('portfolio-theme');
+  } catch (_) {}
+
+  applyTheme(savedTheme ? savedTheme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+  if (settingsToggle && settingsPanel) {
+    settingsToggle.addEventListener('click', () => {
+      const isOpen = settingsToggle.getAttribute('aria-expanded') === 'true';
+      settingsToggle.setAttribute('aria-expanded', String(!isOpen));
+      settingsPanel.hidden = isOpen;
+    });
+
+    document.addEventListener('click', (event) => {
+      if (settingsPanel.hidden || settingsPanel.contains(event.target) || settingsToggle.contains(event.target)) return;
+      settingsToggle.setAttribute('aria-expanded', 'false');
+      settingsPanel.hidden = true;
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || settingsPanel.hidden) return;
+      settingsToggle.setAttribute('aria-expanded', 'false');
+      settingsPanel.hidden = true;
+      settingsToggle.focus();
+    });
+  }
+
+  if (darkModeToggle) {
+    darkModeToggle.addEventListener('change', () => {
+      applyTheme(darkModeToggle.checked);
+      try {
+        localStorage.setItem('portfolio-theme', darkModeToggle.checked ? 'dark' : 'light');
+      } catch (_) {}
+    });
+  }
+
   const typewriter = document.querySelector('.hero .span-size');
   if (typewriter) {
     const text = typewriter.getAttribute('aria-label') || 'Tio Adrian';
@@ -101,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
     link.classList.remove('is-reforming');
     link.classList.add('is-broken');
 
-    const fragmentCount = 14;
+    const fragmentCount = 8;
     const ketupatColors = ['#e7bd53', '#0e6a43', '#d93633', '#fff3cc'];
     const fragments = [];
     let completedFragments = 0;
@@ -171,9 +227,13 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      item.classList.remove('is-celebrating');
-      void item.offsetWidth;
-      item.classList.add('is-celebrating');
+      if (item.classList.contains('ramadan-ketupat')) {
+        legoKetupatBurst(item);
+      } else {
+        item.classList.remove('is-celebrating');
+        void item.offsetWidth;
+        item.classList.add('is-celebrating');
+      }
     });
 
     const clearCelebration = (event) => {
@@ -230,6 +290,22 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (contactForm) {
+    const formFields = contactForm.querySelectorAll('input, textarea');
+
+    const validateField = (field) => {
+      if (!field.value.trim()) {
+        field.classList.remove('is-valid', 'is-invalid');
+        return;
+      }
+      field.classList.toggle('is-valid', field.checkValidity());
+      field.classList.toggle('is-invalid', !field.checkValidity());
+    };
+
+    formFields.forEach((field) => {
+      field.addEventListener('blur', () => validateField(field));
+      field.addEventListener('input', () => validateField(field));
+    });
+
     const sendButton = contactForm.querySelector('.btn-kirim');
     const sendLabel = sendButton?.querySelector('span:first-child');
     const sendIcon = sendButton?.querySelector('.send-icon');
@@ -240,6 +316,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (sendButton?.disabled) return;
 
       const nama = document.getElementById('nama')?.value.trim() || 'Teman';
+      contactForm.classList.add('contact-form-loading');
       if (sendButton) {
       sendButton.disabled = true;
       sendButton.setAttribute('aria-busy', 'true');
@@ -251,6 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (formMessage) formMessage.classList.remove('is-updated');
 
       window.setTimeout(() => {
+      contactForm.classList.remove('contact-form-loading');
       if (sendButton) {
         sendButton.classList.remove('is-sending');
         sendButton.classList.add('is-sent');

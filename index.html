@@ -5,6 +5,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Profil Mahasiswa</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('portfolio-theme');
+        var theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      } catch (_) {}
+    })();
+  </script>
   <link rel="stylesheet" href="style.css" />
 
 
@@ -22,6 +32,7 @@
         <a href="#home">Home</a>
         <a href="#profil">Profil</a>
         <a href="#akademik">Akademik</a>
+        <a href="#perjalanan">Perjalanan</a>
         <a href="#keahlian">Keahlian</a>
         <a href="#kontak">Kontak</a>
       </nav>
@@ -43,7 +54,7 @@
 
       <p>
         Saya mahasiswa semester 1 yang mencoba memahami apa itu dunia
-        informatikan, setelah diulik ulik ternyata seru juga ini.
+        informatika, ntah apa yang membuatku jauh menjad seperti ini, ntah apa yang membuat jalan ini begitu benar bagi ku namun keraguan dalam diri ini begitu besar, apakah itu pertanda aku dijalan yang benar?
       </p>
       <a href="#profil" class="button">Liat Profil</a>
     </div>
@@ -139,14 +150,16 @@
       <div class="profil-kanan">
         <div class="kepala-profil-kiri">
           <span>🫪</span>
-          <span>Belajar Belajar</span>
+          <span>Belajar!</span>
         </div>
         <h2>Fokus Belajar Saat Ini</h2>
         <p>
           Jadi saat ini saya fokus memperdalam fundamental tanpa menggunakan
           ai, memperdalam ini saya berharap bisa belajar lebih dalam tentang
           Front-End.
-        </p>
+          <br><br>
+          "Menunggu" -T
+        </p><br>
         <span>Berharap Adanya Kritik dan Saran!</span>
       </div>
     </div>
@@ -183,6 +196,41 @@
           <td>Universitas Hang Tuah Pekanbaru</td>
         </tr>
       </table>
+    </div>
+  </section>
+
+  <!-- Timeline Perjalanan Belajar - tambahkan/kurangi item .timeline-item sesuai kebutuhan -->
+  <section class="content timeline-section" id="perjalanan">
+    <h2>Perjalanan Belajar</h2>
+    <p class="subtitle">Tonggak perkembangan akademik dan kemampuan saya</p>
+
+    <div class="timeline lego-timeline" aria-label="Timeline perjalanan belajar">
+      <article class="timeline-item">
+        <div class="timeline-node" aria-hidden="true"><span>01</span></div>
+        <div class="timeline-card">
+          <span class="timeline-year">2026</span>
+          <h3>Memulai Studi Informatika</h3>
+          <p>Mulai mempelajari pemrograman dasar dan fondasi web sebagai mahasiswa semester 1.</p>
+        </div>
+      </article>
+
+      <article class="timeline-item">
+        <div class="timeline-node" aria-hidden="true"><span>02</span></div>
+        <div class="timeline-card">
+          <span class="timeline-year">Sekarang</span>
+          <h3>Membangun Portofolio Web</h3>
+          <p>Mendalami HTML, CSS, JavaScript, desain antarmuka, dan pola interaksi yang menarik.</p>
+        </div>
+      </article>
+
+      <article class="timeline-item">
+        <div class="timeline-node" aria-hidden="true"><span>03</span></div>
+        <div class="timeline-card">
+          <span class="timeline-year">Target</span>
+          <h3>Menjadi Pengembang Front-End</h3>
+          <p>Terus berlatih membangun antarmuka responsif, aksesibel, dan mudah digunakan.</p>
+        </div>
+      </article>
     </div>
   </section>
 
@@ -253,6 +301,26 @@
       </p>
       <a href="/index.html">Kembali</a>
     </footer>
+
+    <div class="quick-settings">
+      <button type="button" id="settingsToggle" class="settings-toggle" aria-label="Buka pengaturan tampilan" aria-expanded="false" aria-controls="settingsPanel">
+        <span aria-hidden="true">⚙</span>
+      </button>
+      <div id="settingsPanel" class="settings-panel" role="dialog" aria-label="Pengaturan tampilan" hidden>
+        <div class="settings-panel-title">
+          <span aria-hidden="true">🧱</span>
+          <strong>Pengaturan</strong>
+        </div>
+        <label class="theme-switch">
+          <span>
+            <strong>Mode Gelap</strong>
+            <small id="themeStatusText">Aktifkan tema gelap</small>
+          </span>
+          <input type="checkbox" id="darkModeToggle" role="switch" aria-label="Mode gelap">
+          <span class="theme-switch-track" aria-hidden="true"><span></span></span>
+        </label>
+      </div>
+    </div>
 
     <button type="button" id="backtotop" aria-label="Kembali ke atas" aria-hidden="true" tabindex="-1">
       <span class="backtotop-progress" aria-hidden="true">

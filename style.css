@@ -96,7 +96,7 @@ header {
 }
 
 .logo span:nth-child(2) {
-  background-color: var(--color-back1);
+  background-color: var(--color-back);
   box-shadow: none;
   width: 30px;
   color: var(--color-putih1);
@@ -167,8 +167,14 @@ nav a.is-broken {
   pointer-events: none;
 }
 
-nav a.is-reforming {
+nav a.is-reforming,
+.ramadan-item.is-reforming {
   animation: reform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.ramadan-item.is-broken {
+  opacity: 0;
+  pointer-events: none;
 }
 
 @keyframes reform {
@@ -193,15 +199,18 @@ nav a.is-reforming {
 
 .ketupat-fragment {
   position: fixed;
-  width: 14px;
-  height: 14px;
-  border: 1px solid rgb(255, 255, 255, 0.62);
+  width: 18px;
+  height: 18px;
+  border: 1px solid rgb(255, 255, 255, 0.72);
+  border-radius: 4px;
   background-color: var(--fragment-color);
   background-image:
-    repeating-linear-gradient(45deg, transparent 0 3px, rgb(255, 255, 255, 0.52) 3px 4px),
-    repeating-linear-gradient(-45deg, transparent 0 3px, rgb(0, 57, 24, 0.3) 3px 4px);
-  box-shadow: inset 0 -2px 0 rgb(0, 0, 0, 0.12), 0 2px 5px rgb(0, 0, 0, 0.2);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    repeating-linear-gradient(45deg, transparent 0 5px, rgb(255, 255, 255, 0.46) 5px 7px),
+    repeating-linear-gradient(-45deg, transparent 0 5px, rgb(0, 57, 24, 0.26) 5px 7px);
+  box-shadow:
+    inset 0 -3px 0 rgb(0, 0, 0, 0.16),
+    0 3px 7px rgb(0, 0, 0, 0.24);
+  transform: rotate(45deg);
   pointer-events: none;
   will-change: transform, opacity;
   animation: ketupat-fragment-burst 720ms cubic-bezier(0.18, 0.72, 0.24, 1) forwards;
@@ -209,15 +218,18 @@ nav a.is-reforming {
 
 .ketupat-fragment::before {
   position: absolute;
-  top: 2px;
+  top: -4px;
   left: 50%;
-  width: 5px;
+  width: 7px;
   height: 5px;
-  border: 1px solid rgb(255, 255, 255, 0.72);
+  border: 1px solid rgb(255, 255, 255, 0.58);
   border-radius: 50%;
-  background: #ffe58a;
+  background: var(--fragment-color);
+  box-shadow:
+    -7px 0 0 -1px var(--fragment-color),
+    7px 0 0 -1px var(--fragment-color);
   content: "";
-  transform: translateX(-50%);
+  transform: translateX(-50%) rotate(-45deg);
 }
 
 @keyframes ketupat-fragment-burst {
@@ -821,7 +833,6 @@ nav a.is-reforming {
   padding-inline: 10px;
   font-weight: 500;
 }
-
 
 .profil-kanan h2 {
   font-size: 23px;
@@ -2173,6 +2184,546 @@ footer a:hover {
     min-width: 0;
     padding: 9px 13px;
   }
+}
+
+/* Pengaturan cepat */
+.quick-settings {
+  position: fixed;
+  right: 24px;
+  bottom: 96px;
+  z-index: 1001;
+}
+
+.settings-toggle {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgb(255, 255, 255, 0.7);
+  border-radius: 16px;
+  background: linear-gradient(145deg, #fff1a8, #e7bd53);
+  color: var(--color-back2);
+  box-shadow: 0 5px 0 #b88a2c, 0 10px 22px rgb(7, 59, 43, 0.18);
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.settings-toggle span { transition: transform 0.35s ease; }
+.settings-toggle[aria-expanded="true"] span { transform: rotate(90deg); }
+
+.settings-panel {
+  position: absolute;
+  right: 0;
+  bottom: 70px;
+  width: 270px;
+  padding: 14px;
+  border: 2px solid #d7e2d3;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 0 #dce5d8, 0 18px 38px rgb(7, 59, 43, 0.18);
+}
+
+.settings-panel:not([hidden]) { animation: settings-pop 220ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.settings-panel-title { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--ramadan-night); }
+
+.theme-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #d7e2d3;
+  border-radius: 12px;
+  background: #f4f8f2;
+  cursor: pointer;
+}
+
+.theme-switch > span:first-child { display: grid; line-height: 1.25; }
+.theme-switch small { color: #647063; }
+.theme-switch input { position: absolute; opacity: 0; pointer-events: none; }
+
+.theme-switch-track {
+  position: relative;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 26px;
+  border: 2px solid #9dac99;
+  border-radius: 999px;
+  background: #dfe7dc;
+  transition: background 0.22s ease, border-color 0.22s ease;
+}
+
+.theme-switch-track span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 4px rgb(0, 0, 0, 0.25);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.theme-switch input:checked + .theme-switch-track { border-color: #0e6a35; background: #0e6a35; }
+.theme-switch input:checked + .theme-switch-track span { transform: translateX(20px); }
+
+@keyframes settings-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Timeline template LEGO */
+.timeline-section { max-width: 1040px; }
+.timeline {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  margin-top: 22px;
+  padding-left: 28px;
+}
+
+.timeline::before {
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 52px;
+  width: 8px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(0deg, #b88a2c 0 14px, #e7bd53 14px 28px);
+  content: "";
+}
+
+.timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  align-items: center;
+  gap: 28px;
+}
+
+.timeline-node {
+  position: relative;
+  z-index: 2;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 3px solid #fff;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #17834a, #07532b);
+  box-shadow: 0 5px 0 #043c23, 0 8px 16px rgb(7, 59, 43, 0.16);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.timeline-node::before {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 16px;
+  height: 7px;
+  border-radius: 6px 6px 2px 2px;
+  background: #2c9a5c;
+  box-shadow: -14px 0 0 -1px #17834a, 14px 0 0 -1px #17834a;
+  content: "";
+  transform: translateX(-50%);
+}
+
+.timeline-card {
+  position: relative;
+  min-height: 118px;
+  padding: 18px 20px;
+  border: 1px solid #d8e4d4;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 5px 0 #dce5d8, 0 14px 28px rgb(7, 59, 43, 0.08);
+}
+
+.timeline-card::before {
+  position: absolute;
+  top: 24px;
+  left: -10px;
+  width: 18px;
+  height: 18px;
+  border-left: 1px solid #d8e4d4;
+  border-bottom: 1px solid #d8e4d4;
+  background: #fff;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.timeline-year {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fff2b8;
+  color: #80601d;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.timeline-card h3 { margin-bottom: 4px; color: var(--ramadan-night); }
+
+/* Form LEGO */
+.form-field input.is-valid,
+.form-field textarea.is-valid { border-color: #17834a; box-shadow: 0 0 0 4px rgb(23, 131, 74, 0.12); }
+.form-field input.is-invalid,
+.form-field textarea.is-invalid { border-color: #d93633; box-shadow: 0 0 0 4px rgb(217, 54, 51, 0.11); }
+.contact-form-loading { opacity: 0.72; filter: saturate(0.75); transition: opacity 0.2s ease, filter 0.2s ease; }
+
+/* Dark mode */
+html[data-theme="dark"] {
+  --color-teks1: #f1f5ef;
+  --color-putih1: #eef5ef;
+  --color-soft-green1: #1b3b2b;
+  --color-lingkar1: 0 10px 26px rgb(0, 0, 0, 0.32);
+  --ramadan-night: #ecf5ef;
+  --ramadan-forest: #65b78a;
+  --ramadan-paper: #10291c;
+  --ramadan-muted: #b0c1b5;
+}
+
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(circle at 10% 10%, rgb(231, 189, 83, 0.08), transparent 26rem),
+    radial-gradient(circle at 90% 42%, rgb(101, 183, 138, 0.09), transparent 28rem),
+    linear-gradient(135deg, #07170f, #0b2116 58%, #07130d);
+  color: var(--color-teks1);
+}
+
+html[data-theme="dark"] .hero,
+html[data-theme="dark"] .profil-kiri,
+html[data-theme="dark"] .profil-kanan,
+html[data-theme="dark"] .kotak,
+html[data-theme="dark"] .table-box,
+html[data-theme="dark"] .skills,
+html[data-theme="dark"] .kontak-card,
+html[data-theme="dark"] .timeline-card,
+html[data-theme="dark"] .settings-panel,
+html[data-theme="dark"] .form-field input,
+html[data-theme="dark"] .form-field textarea,
+html[data-theme="dark"] .theme-switch {
+  border-color: #315342;
+}
+
+html[data-theme="dark"] .hero,
+html[data-theme="dark"] .profil-kiri,
+html[data-theme="dark"] .kotak,
+html[data-theme="dark"] .table-box,
+html[data-theme="dark"] .skills,
+html[data-theme="dark"] .kontak-card,
+html[data-theme="dark"] .timeline-card,
+html[data-theme="dark"] .settings-panel {
+  background: #10291c;
+  box-shadow: 0 6px 0 #07170f, 0 16px 32px rgb(0, 0, 0, 0.25);
+}
+
+html[data-theme="dark"] .profil-kanan { background: #26361d; }
+html[data-theme="dark"] .timeline-card::before { border-color: #315342; background: #10291c; }
+html[data-theme="dark"] .tabel-akademik td,
+html[data-theme="dark"] .kiri span:last-child,
+html[data-theme="dark"] .profil-kanan p,
+html[data-theme="dark"] .timeline-card p { color: #d3dfd6; }
+html[data-theme="dark"] tr:hover { background: #183727; }
+html[data-theme="dark"] .kontak-card input,
+html[data-theme="dark"] .kontak-card textarea,
+html[data-theme="dark"] .theme-switch { background: #0b2116; color: #f1f5ef; }
+html[data-theme="dark"] .section-heading h2,
+html[data-theme="dark"] .section-heading .subtitle,
+html[data-theme="dark"] .field-label,
+html[data-theme="dark"] .char-count,
+html[data-theme="dark"] .timeline-card h3,
+html[data-theme="dark"] .settings-panel-title,
+html[data-theme="dark"] .theme-switch small,
+html[data-theme="dark"] .profil-kepala-kiri h3,
+html[data-theme="dark"] .content h2,
+html[data-theme="dark"] .subtitle { color: #eaf3ec; }
+html[data-theme="dark"] .profil-kanan span:nth-child(2) { background: #1b3b2b; color: #ecf5ef; }
+html[data-theme="dark"] .theme-switch { border-color: #315342; }
+html[data-theme="dark"] .theme-switch-track { border-color: #557561; background: #294737; }
+html[data-theme="dark"] .theme-switch input:checked + .theme-switch-track { border-color: #65b78a; background: #17834a; }
+html[data-theme="dark"] .settings-toggle { border-color: #365d49; }
+html[data-theme="dark"] .skills .hijau { color: #dff7e7; background: #17472d; border-color: #315342; box-shadow: 0 5px 0 #0c2d1b; }
+html[data-theme="dark"] .skills .kuning { color: #fff1a8; background: #51471f; border-color: #685d29; box-shadow: 0 5px 0 #2d2811; }
+html[data-theme="dark"] .skills .merah { color: #ffd8d5; background: #562525; border-color: #70403d; box-shadow: 0 5px 0 #351414; }
+html[data-theme="dark"] .profil-kepala-kiri,
+html[data-theme="dark"] .tabel-akademik td { border-color: #315342; }
+html[data-theme="dark"] .kiri span:first-child,
+html[data-theme="dark"] .timeline-year { color: #d8c879; }
+
+/* Tabel akademik dan kontras malam */
+html[data-theme="dark"] .table-box {
+  border-color: #315342;
+  background: #10291c;
+}
+
+html[data-theme="dark"] .tabel-akademik {
+  background: #10291c;
+  color: #edf5ef;
+}
+
+html[data-theme="dark"] .tabel-akademik th {
+  border-bottom: 1px solid #4b6757;
+  background: linear-gradient(105deg, #0b4a32, #17834a);
+  color: #fff8dc;
+}
+
+html[data-theme="dark"] .tabel-akademik td {
+  border-color: #315342;
+  background: #10291c;
+  color: #dbe8de;
+}
+
+html[data-theme="dark"] .tabel-akademik tr:nth-child(even) td {
+  background: #143020;
+}
+
+html[data-theme="dark"] .tabel-akademik tr:hover td {
+  background: #1b3b2b;
+  color: #ffffff;
+}
+
+/* Form kontak malam */
+html[data-theme="dark"] .kontak-section,
+html[data-theme="dark"] .section-heading {
+  color: #edf5ef;
+}
+
+html[data-theme="dark"] .section-heading h2,
+html[data-theme="dark"] .section-heading .subtitle,
+html[data-theme="dark"] .field-label,
+html[data-theme="dark"] .char-count,
+html[data-theme="dark"] .form-status {
+  color: #edf5ef;
+}
+
+html[data-theme="dark"] .kontak-card {
+  border-color: #315342;
+  background: #10291c;
+  box-shadow: 0 6px 0 #07170f, 0 16px 32px rgb(0, 0, 0, 0.28);
+}
+
+html[data-theme="dark"] .form-field input,
+html[data-theme="dark"] .form-field textarea {
+  border-color: #3f604f;
+  background: #0b2116;
+  color: #f1f5ef;
+  caret-color: #e7bd53;
+}
+
+html[data-theme="dark"] .form-field input::placeholder,
+html[data-theme="dark"] .form-field textarea::placeholder {
+  color: #91a697;
+  opacity: 1;
+}
+
+html[data-theme="dark"] .form-field input:focus,
+html[data-theme="dark"] .form-field textarea:focus {
+  border-color: #65b78a;
+  background: #0d2819;
+  box-shadow: 0 0 0 4px rgb(101, 183, 138, 0.16);
+}
+
+html[data-theme="dark"] .form-field input.is-valid,
+html[data-theme="dark"] .form-field textarea.is-valid {
+  border-color: #65b78a;
+  box-shadow: 0 0 0 4px rgb(101, 183, 138, 0.13);
+}
+
+html[data-theme="dark"] .form-field input.is-invalid,
+html[data-theme="dark"] .form-field textarea.is-invalid {
+  border-color: #ef7b75;
+  box-shadow: 0 0 0 4px rgb(239, 123, 117, 0.12);
+}
+
+html[data-theme="dark"] .btn-kirim {
+  border: 1px solid #d85b54;
+  background: linear-gradient(145deg, #d93633, #a51d20);
+  box-shadow: 0 5px 0 #711316, 0 10px 20px rgb(0, 0, 0, 0.22);
+}
+
+/* Koreksi profil dan kontak untuk mode malam */
+html[data-theme="dark"] #profil,
+html[data-theme="dark"] #kontak {
+  color: #edf5ef;
+}
+
+html[data-theme="dark"] .profil-kiri {
+  border: 1px solid #315342;
+  background: linear-gradient(145deg, #10291c, #0b2116);
+  box-shadow: 0 6px 0 #07170f, 0 16px 32px rgb(0, 0, 0, 0.28);
+}
+
+html[data-theme="dark"] .profil-kepala-kiri {
+  border-bottom: 1px solid #315342;
+}
+
+html[data-theme="dark"] .profil-kepala-kiri h3,
+html[data-theme="dark"] .profil-kepala-kiri > div:first-child > span,
+html[data-theme="dark"] .profil-kanan h2,
+html[data-theme="dark"] .profil-kanan p {
+  color: #edf5ef;
+}
+
+html[data-theme="dark"] .profil-kanan {
+  border: 1px solid #5b6342;
+  background:
+    radial-gradient(circle at 100% 0, rgb(231, 189, 83, 0.12), transparent 48%),
+    linear-gradient(145deg, #1b3526, #10291c);
+  box-shadow: 0 6px 0 #07170f, 0 16px 32px rgb(0, 0, 0, 0.28);
+}
+
+html[data-theme="dark"] .profil-kanan span:first-child {
+  border: 1px solid #735e29;
+  background: #e7bd53;
+  color: #17351f;
+  box-shadow: 0 3px 0 #9b7a2c;
+}
+
+html[data-theme="dark"] .profil-kanan span:nth-child(2) {
+  border: 1px solid #315342;
+  background: #173727;
+  color: #edf5ef;
+}
+
+html[data-theme="dark"] .profil-kanan > span:last-child {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 8px 10px;
+  border: 1px solid #315342;
+  border-radius: 10px;
+  background: #173727;
+  color: #d8e5db;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+}
+
+html[data-theme="dark"] .aktif {
+  border: 1px solid #315342;
+  background: #173727;
+  color: #dff2e5;
+}
+
+html[data-theme="dark"] .kotak {
+  border: 1px solid #315342;
+  background: #173727;
+}
+
+html[data-theme="dark"] .kotak .kiri span:first-child {
+  color: #91aa9a;
+}
+
+html[data-theme="dark"] .kotak .kiri span:last-child {
+  color: #edf5ef;
+}
+
+html[data-theme="dark"] .kontak-section {
+  border: 1px solid #315342;
+  background:
+    radial-gradient(circle at 100% 0, rgb(231, 189, 83, 0.09), transparent 38%),
+    linear-gradient(145deg, #10291c, #0b2116);
+  box-shadow: 0 12px 32px rgb(0, 0, 0, 0.32);
+}
+
+html[data-theme="dark"] .section-heading h2,
+html[data-theme="dark"] .section-heading h2::before {
+  color: #edf5ef;
+}
+
+html[data-theme="dark"] .section-heading .subtitle {
+  color: #b1c2b5;
+}
+
+html[data-theme="dark"] .kontak-card {
+  border: 1px solid #315342;
+  background: #10291c;
+  box-shadow: 0 6px 0 #07170f, 0 16px 32px rgb(0, 0, 0, 0.28);
+}
+
+html[data-theme="dark"] .kontak-card .field-label,
+html[data-theme="dark"] .kontak-card .char-count {
+  color: #edf5ef;
+}
+
+html[data-theme="dark"] .kontak-card .form-field input,
+html[data-theme="dark"] .kontak-card .form-field textarea {
+  border: 1px solid #3f604f;
+  background: #0b2116;
+  color: #f1f5ef;
+}
+
+html[data-theme="dark"] .kontak-card .form-field input:focus,
+html[data-theme="dark"] .kontak-card .form-field textarea:focus {
+  border-color: #65b78a;
+  background: #0d2819;
+  box-shadow: 0 0 0 4px rgb(101, 183, 138, 0.16);
+}
+
+html[data-theme="dark"] .kontak-card .form-field input::placeholder,
+html[data-theme="dark"] .kontak-card .form-field textarea::placeholder {
+  color: #91a697;
+}
+
+/* Navigasi, profil, dan tombol umum saat malam */
+html[data-theme="dark"] header {
+  background: linear-gradient(105deg, #06150e, #0d3826 58%, #06150e);
+  border-bottom-color: #d6ad48;
+}
+
+html[data-theme="dark"] nav a,
+html[data-theme="dark"] .logo a,
+html[data-theme="dark"] header {
+  color: #edf5ef;
+}
+
+html[data-theme="dark"] nav a.is-active {
+  background: #e7bd53;
+  color: #17351f;
+}
+
+html[data-theme="dark"] .subtitle,
+html[data-theme="dark"] .kiri span:first-child,
+html[data-theme="dark"] .char-count,
+html[data-theme="dark"] .theme-switch small {
+  color: #adbdaf;
+}
+
+html[data-theme="dark"] .aktif {
+  border: 1px solid #315342;
+  background: #173727;
+  color: #dff2e5;
+}
+
+html[data-theme="dark"] .backtotop-label span:last-child,
+html[data-theme="dark"] .backtotop-arrow {
+  color: #17351f;
+  stroke: #17351f;
+}
+
+body,
+.settings-panel,
+.kontak-card,
+.table-box,
+.timeline-card,
+.profil-kiri,
+.profil-kanan,
+.form-field input,
+.form-field textarea {
+  transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+@media (max-width: 600px) {
+  .quick-settings { right: 12px; bottom: 82px; }
+  .settings-toggle { width: 48px; height: 48px; border-radius: 14px; }
+  .settings-panel { right: 0; width: min(270px, calc(100vw - 24px)); }
+  .timeline { padding-left: 12px; }
+  .timeline::before { left: 36px; }
+  .timeline-item { grid-template-columns: 48px 1fr; gap: 18px; }
+  .timeline-card { padding: 14px 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
