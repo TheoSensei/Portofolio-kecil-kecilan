@@ -30,6 +30,11 @@
 
   <!-- Hero -->
   <section class="hero" id="home">
+    <div class="hero-night-decor" aria-hidden="true">
+      <span class="hero-crescent"></span>
+      <span class="hero-lantern lantern-one"><i></i></span>
+      <span class="hero-lantern lantern-two"><i></i></span>
+    </div>
     <div class="hero-text">
       <span class="badge">@Si_Urar</span>
 
@@ -43,10 +48,35 @@
       <a href="#profil" class="button">Liat Profil</a>
     </div>
 
-    <div class="profile-image">
-      <img src="/gambar/WhatsApp Image 2026-09-22 at 22.32.09.jpeg" alt="Foto My Diri" />
+    <div class="profile-image" role="button" tabindex="0" aria-label="Klik untuk melihat efek ketupat LEGO">
+      <img src="/gambar/Gemini_Generated_Image (3).jpeg" alt="Foto My Diri" />
     </div>
   </section>
+
+  <div class="ramadan-scene" role="group" aria-label="Dekorasi Ramadan interaktif">
+    <button class="ramadan-item ramadan-ketupat ketupat-small" type="button" aria-label="Gerakkan ketupat merah">
+      <span class="ketupat-string"></span>
+      <span class="ketupat-shape"></span>
+    </button>
+    <button class="ramadan-item lego-figure lego-figure-red" type="button" aria-label="Gerakkan karakter balok merah">
+      <span class="lego-head"><span class="lego-face"><i></i><i></i><b></b></span></span>
+      <span class="lego-torso"></span>
+      <span class="lego-legs"><i></i><i></i></span>
+    </button>
+    <button class="ramadan-item ramadan-ketupat" type="button" aria-label="Gerakkan ketupat hijau">
+      <span class="ketupat-string"></span>
+      <span class="ketupat-shape"></span>
+    </button>
+    <button class="ramadan-item lego-figure lego-figure-green" type="button" aria-label="Gerakkan karakter balok hijau">
+      <span class="lego-head"><span class="lego-face"><i></i><i></i><b></b></span></span>
+      <span class="lego-torso"></span>
+      <span class="lego-legs"><i></i><i></i></span>
+    </button>
+    <button class="ramadan-item ramadan-ketupat ketupat-small ketupat-gold" type="button" aria-label="Gerakkan ketupat kuning">
+      <span class="ketupat-string"></span>
+      <span class="ketupat-shape"></span>
+    </button>
+  </div>
 
   <section class="content" id="profil">
     <h2>Profil</h2>
@@ -161,22 +191,20 @@
     <h2>Keahlian</h2>
     <p class="subtitle">Kemampuan</p>
     <div class="skills">
-      <span class="hijau">✦ HTML</span>
-      <span class="merah">✦ CSS</span>
-      <span class="kuning">✦ JAVA</span>
-      <span class="hijau">✦ JAVASCRIPT</span>
-      <span class="merah">✦ CANVA</span>
-      <span class="hijau">✦ LINUX</span>
-      <span class="kuning">✦ FIGMA</span>
-      <span class="hijau">✦ STITCH</span>
+      <button type="button" class="skill-chip hijau">✦ HTML</button>
+      <button type="button" class="skill-chip merah">✦ CSS</button>
+      <button type="button" class="skill-chip kuning">✦ JAVA</button>
+      <button type="button" class="skill-chip hijau">✦ JAVASCRIPT</button>
+      <button type="button" class="skill-chip merah">✦ CANVA</button>
+      <button type="button" class="skill-chip hijau">✦ LINUX</button>
+      <button type="button" class="skill-chip kuning">✦ FIGMA</button>
+      <button type="button" class="skill-chip hijau">✦ STITCH</button>
     </div>
   </section>
 
   <!-- form kontak -->
   <section class="content" id="kontak">
-    <h2>Hubungi Saya</h2>
-    <p class="subtitle">Silakan isi form berikut</p>
-    <section id="kontak" class="kontak-section">
+    <section class="kontak-section">
       <div class="section-heading">
         <h2>Hubungi Saya</h2>
         <p class="subtitle">Silakan isi form berikut untuk berdiskusi atau menyapa</p>
@@ -209,6 +237,7 @@
         <div class="form-actions">
           <button type="submit" class="btn-kirim">
             <span>Kirim Pesan</span>
+            <span class="send-icon" aria-hidden="true">➤</span>
           </button>
 
           <p id="formMessage" role="status" aria-live="polite" class="form-status"></p>
@@ -225,8 +254,20 @@
       <a href="/index.html">Kembali</a>
     </footer>
 
-    <button type="button" id="backtotop" aria-label="Kembali ke atas">
-      👆🏼
+    <button type="button" id="backtotop" aria-label="Kembali ke atas" aria-hidden="true" tabindex="-1">
+      <span class="backtotop-progress" aria-hidden="true">
+        <svg viewBox="0 0 36 36">
+          <circle class="backtotop-track" cx="18" cy="18" r="16"></circle>
+          <circle class="backtotop-indicator" cx="18" cy="18" r="16"></circle>
+        </svg>
+        <svg class="backtotop-arrow" viewBox="0 0 24 24">
+          <path d="M12 19V5m-7 7 7-7 7 7"></path>
+        </svg>
+      </span>
+      <span class="backtotop-label">
+        <span>Ke atas</span>
+        <span id="scrollProgress">0%</span>
+      </span>
     </button>
     <script src="java.js"></script>
 </body>

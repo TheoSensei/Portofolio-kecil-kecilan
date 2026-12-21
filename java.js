@@ -15,90 +15,129 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (backToTopButton) {
     backToTopButton.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'instant' : 'smooth' });
+      backToTopButton.blur();
     });
+
+    const scrollProgress = document.getElementById('scrollProgress');
+    const progressIndicator = backToTopButton.querySelector('.backtotop-indicator');
+    let scrollUpdateScheduled = false;
+
+    const updateBackToTop = () => {
+      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = scrollableHeight > 0
+        ? Math.min(1, Math.max(0, window.scrollY / scrollableHeight))
+        : 0;
+      const percentage = Math.round(progress * 100);
+      const isVisible = window.scrollY > 240;
+
+      backToTopButton.classList.toggle('is-visible', isVisible);
+      backToTopButton.setAttribute('aria-hidden', String(!isVisible));
+      backToTopButton.tabIndex = isVisible ? 0 : -1;
+
+      if (scrollProgress) {
+        scrollProgress.textContent = `${percentage}%`;
+      }
+
+      if (progressIndicator) {
+        progressIndicator.style.strokeDashoffset = String(100 - percentage);
+      }
+
+      scrollUpdateScheduled = false;
+    };
+
+    window.addEventListener('scroll', () => {
+      if (scrollUpdateScheduled) return;
+      scrollUpdateScheduled = true;
+      window.requestAnimationFrame(updateBackToTop);
+    }, { passive: true });
+
+    window.addEventListener('resize', updateBackToTop);
+    updateBackToTop();
   }
 
-  const shardLayer = document.createElement('div');
-  shardLayer.className = 'shard-layer';
-  document.body.appendChild(shardLayer);
+  const ketupatBurstLayer = document.createElement('div');
+  ketupatBurstLayer.className = 'ketupat-burst-layer';
+  document.body.appendChild(ketupatBurstLayer);
 
-  function simpleShatter(link) {
+  function legoKetupatBurst(link) {
     if (link.dataset.shattered === 'true') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     link.dataset.shattered = 'true';
 
     const rect = link.getBoundingClientRect();
     link.classList.remove('is-reforming');
     link.classList.add('is-broken');
 
-    const cols = 4;
-    const rows = 2;
-    const pieceW = rect.width / cols;
-    const pieceH = rect.height / rows;
-    const pieces = [];
+    const fragmentCount = 14;
+    const ketupatColors = ['#e7bd53', '#0e6a43', '#d93633', '#fff3cc'];
+    const fragments = [];
+    let completedFragments = 0;
 
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const el = document.createElement('div');
-        el.className = 'shard';
-        el.style.width = Math.max(6, pieceW - 2) + 'px';
-        el.style.height = Math.max(6, pieceH - 2) + 'px';
-        el.style.left = rect.left + c * pieceW + 'px';
-        el.style.top = rect.top + r * pieceH + 'px';
-        el.style.background = (r + c) % 2 === 0 ? '#fef6d4' : '#F5CD2F';
-        shardLayer.appendChild(el);
+    const finishBurst = () => {
+      if (completedFragments !== fragmentCount) return;
+      fragments.forEach((fragment) => fragment.remove());
+      link.classList.remove('is-broken');
+      link.classList.add('is-reforming');
+      link.dataset.shattered = 'false';
 
-        const dirX = (c - (cols - 1) / 2) * 1.4 + (Math.random() - 0.5) * 2;
-        const dirY = (r - (rows - 1) / 2) * 1.2 - 1.5 - Math.random() * 1.5;
+      const finishReforming = (event) => {
+        if (event.animationName !== 'reform') return;
+        link.classList.remove('is-reforming');
+        link.removeEventListener('animationend', finishReforming);
+      };
+      link.addEventListener('animationend', finishReforming);
+    };
 
-        pieces.push({
-          el,
-          x: 0,
-          y: 0,
-          vx: dirX,
-          vy: dirY,
-          rot: 0,
-          vRot: (Math.random() - 0.5) * 14,
-          opacity: 1
-        });
-      }
+    for (let i = 0; i < fragmentCount; i++) {
+      const angle = (Math.PI * 2 * i) / fragmentCount + (Math.random() - 0.5) * 0.35;
+      const distance = 55 + Math.random() * Math.min(115, rect.width * 0.22);
+      const fragment = document.createElement('span');
+      fragment.className = 'ketupat-fragment';
+      fragment.style.left = `${rect.left + rect.width / 2 - 7}px`;
+      fragment.style.top = `${rect.top + rect.height / 2 - 7}px`;
+      fragment.style.setProperty('--dx', `${Math.cos(angle) * distance}px`);
+      fragment.style.setProperty('--dy', `${Math.sin(angle) * distance}px`);
+      fragment.style.setProperty('--spin', `${180 + Math.random() * 360}deg`);
+      fragment.style.setProperty('--fragment-color', ketupatColors[i % ketupatColors.length]);
+      fragment.addEventListener('animationend', () => {
+        completedFragments += 1;
+        finishBurst();
+      }, { once: true });
+      ketupatBurstLayer.appendChild(fragment);
+      fragments.push(fragment);
     }
+  }
 
-    const start = performance.now();
-    const frameDuration = 1000 / 60;
+  const profileImage = document.querySelector('.profile-image');
+  if (profileImage) {
+    profileImage.addEventListener('click', () => legoKetupatBurst(profileImage));
+    profileImage.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      legoKetupatBurst(profileImage);
+    });
+  }
 
-    function animate(now) {
-      const elapsed = now - start;
-      const frame = elapsed / frameDuration;
-
-      for (const p of pieces) {
-        p.x = p.vx * frame;
-        p.y = p.vy * frame + 0.12 * frame * frame;
-        p.rot = p.vRot * frame;
-        p.opacity = Math.max(0, 1 - Math.max(0, elapsed - 200) / 450);
-
-        p.el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) rotate(${p.rot.toFixed(1)}deg)`;
-        p.el.style.opacity = p.opacity.toFixed(2);
+  const ramadanScene = document.querySelector('.ramadan-scene');
+  if (ramadanScene) {
+    ramadanScene.addEventListener('click', (event) => {
+      const item = event.target.closest('.ramadan-item');
+      if (!item || !ramadanScene.contains(item) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
       }
 
-      if (elapsed < 650) {
-        requestAnimationFrame(animate);
-      } else {
-        pieces.forEach((p) => p.el.remove());
-        link.classList.remove('is-broken');
-        link.classList.add('is-reforming');
-        link.dataset.shattered = 'false';
+      item.classList.remove('is-celebrating');
+      void item.offsetWidth;
+      item.classList.add('is-celebrating');
+    });
 
-        const finishReforming = (event) => {
-          if (event.animationName !== 'reform') return;
-          link.classList.remove('is-reforming');
-          link.removeEventListener('animationend', finishReforming);
-        };
-        link.addEventListener('animationend', finishReforming);
+    ramadanScene.addEventListener('animationend', (event) => {
+      if (event.target.classList.contains('is-celebrating')) {
+        event.target.classList.remove('is-celebrating');
       }
-    }
-
-    requestAnimationFrame(animate);
+    });
   }
 
   navLinks.forEach((link) => {
@@ -112,10 +151,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const href = link.getAttribute('href');
       if (!href || href.startsWith('#')) {
-        simpleShatter(link);
+        legoKetupatBurst(link);
       }
     });
   });
+
+  const skills = document.querySelector('.skills');
+  if (skills) {
+    skills.addEventListener('click', (event) => {
+      const skill = event.target.closest('.skill-chip');
+      if (!skill || !skills.contains(skill) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
+
+      skill.classList.remove('is-building');
+      void skill.offsetWidth;
+      skill.classList.add('is-building');
+    });
+
+    skills.addEventListener('animationend', (event) => {
+      if (event.target.classList.contains('is-building')) {
+        event.target.classList.remove('is-building');
+      }
+    });
+  }
 
   if (pesanInput && charCount) {
     pesanInput.addEventListener('input', () => {
@@ -124,14 +183,48 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (contactForm) {
+    const sendButton = contactForm.querySelector('.btn-kirim');
+    const sendLabel = sendButton?.querySelector('span:first-child');
+    const sendIcon = sendButton?.querySelector('.send-icon');
+    const originalLabel = sendLabel?.textContent || 'Kirim Pesan';
+
     contactForm.addEventListener('submit', (event) => {
       event.preventDefault();
+      if (sendButton?.disabled) return;
+
       const nama = document.getElementById('nama')?.value.trim() || 'Teman';
+      if (sendButton) {
+      sendButton.disabled = true;
+      sendButton.setAttribute('aria-busy', 'true');
+      sendButton.classList.remove('is-sent');
+      sendButton.classList.add('is-sending');
+      }
+      if (sendLabel) sendLabel.textContent = 'Menyiapkan...';
+      if (sendIcon) sendIcon.textContent = '';
+      if (formMessage) formMessage.classList.remove('is-updated');
+
+      window.setTimeout(() => {
+      if (sendButton) {
+        sendButton.classList.remove('is-sending');
+        sendButton.classList.add('is-sent');
+        sendButton.removeAttribute('aria-busy');
+        sendButton.disabled = false;
+      }
+      if (sendLabel) sendLabel.textContent = 'Terkirim!';
+      if (sendIcon) sendIcon.textContent = '✓';
       if (formMessage) {
         formMessage.textContent = `Terima kasih, ${nama}! Pesan kamu sudah tercatat.`;
+        formMessage.classList.add('is-updated');
       }
       contactForm.reset();
       if (charCount) charCount.textContent = '0/300 karakter';
+
+      window.setTimeout(() => {
+        if (sendButton) sendButton.classList.remove('is-sent');
+        if (sendLabel) sendLabel.textContent = originalLabel;
+        if (sendIcon) sendIcon.textContent = '➤';
+      }, 1800);
+      }, 520);
     });
   }
 });
