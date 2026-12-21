@@ -293,6 +293,7 @@ nav a.is-reforming {
   background: transparent;
   box-shadow: none;
   cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -561,113 +562,25 @@ nav a.is-reforming {
   max-width: 500px;
 }
 
-.hero .span-size:before {
-  content: "";
-  animation: typing 10s infinite;
+.hero .span-size {
   font-weight: bold;
 }
 
 .hero .span-size:after {
   content: "";
   border-right: 1px solid var(--color-kuning3);
-  animation: blink 0.5s linear infinite;
-}
-
-@keyframes typing {
-
-  0.0000%,
-  27.3488% {
-    content: "";
-  }
-
-  1.1395%,
-  26.2093% {
-    content: "T";
-  }
-
-  2.2791%,
-  25.0698% {
-    content: "Ti";
-  }
-
-  3.4186%,
-  23.9302% {
-    content: "Tio";
-  }
-
-  4.5581%,
-  22.7907% {
-    content: "Tio A";
-  }
-
-  5.6977%,
-  21.6512% {
-    content: "Tio Ad";
-  }
-
-  6.8372%,
-  20.5116% {
-    content: "Tio Adr";
-  }
-
-  7.9767%,
-  19.3721% {
-    content: "Tio Adri";
-  }
-
-  9.1163%,
-  18.2326% {
-    content: "Tio Adria";
-  }
-
-  10.2558%,
-  17.0930% {
-    content: "Tio Adrian";
-  }
+  animation: blink 1s steps(2, end) infinite;
 }
 
 @keyframes blink {
-
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
+  to {
     opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-  .hero h3::after {
+  .hero .span-size::after {
     animation: none;
-    animation: sequence-popup 1s linear infinite;
-  }
-
-  @keyframes sequence-popup {
-
-    0%,
-    100% {
-      content: "full ngodingk";
-    }
-
-    25% {
-      content: "writer";
-    }
-
-    50% {
-      content: "reader";
-    }
-
-    75% {
-      content: "human";
-    }
-  }
-
-  .hero h3::before {
-    content: "full ngodink";
-    animation: sequence-popup 0.1s linear infinite;
   }
 }
 
@@ -708,7 +621,9 @@ nav a.is-reforming {
   border: 6px solid var(--color-kuning1);
   background-color: var(--color-kuning2);
   box-shadow: 0 10px 30px rgb(0, 0, 0, 0.3);
-  transition: 0.3s;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
 }
 
 .profile-image img {
@@ -1457,6 +1372,24 @@ button:hover {
     bottom: 16px;
     min-height: 56px;
     padding-right: 15px;
+  }
+}
+
+@media (hover: none) {
+  .profile-image:active {
+    transform: scale(0.97);
+  }
+
+  .profile-image:active img {
+    transform: scale(1.06);
+  }
+
+  .ramadan-item:active {
+    filter: brightness(1.08);
+  }
+
+  .skills button.skill-chip:active {
+    transform: translateY(1px) scale(0.96);
   }
 }
 
@@ -2256,5 +2189,20 @@ footer a:hover {
   .btn-kirim .send-icon,
   .form-status {
     transition-duration: 0.01ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }

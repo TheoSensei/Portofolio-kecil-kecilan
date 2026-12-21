@@ -8,6 +8,38 @@ document.addEventListener('DOMContentLoaded', () => {
   const contactForm = document.getElementById('contactForm');
   const formMessage = document.getElementById('formMessage');
   const backToTopButton = document.getElementById('backtotop');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const typewriter = document.querySelector('.hero .span-size');
+  if (typewriter) {
+    const text = typewriter.getAttribute('aria-label') || 'Tio Adrian';
+
+    if (prefersReducedMotion.matches) {
+      typewriter.textContent = text;
+    } else {
+      let characterCount = 0;
+      let deleting = false;
+
+      const animateTypewriter = () => {
+        characterCount += deleting ? -1 : 1;
+        typewriter.textContent = text.slice(0, characterCount);
+
+        let delay = deleting ? 75 : 125;
+        if (!deleting && characterCount === text.length) {
+          deleting = true;
+          delay = 1400;
+        } else if (deleting && characterCount === 0) {
+          deleting = false;
+          delay = 450;
+        }
+
+        window.setTimeout(animateTypewriter, delay);
+      };
+
+      typewriter.textContent = '';
+      animateTypewriter();
+    }
+  }
 
   if (currentYear) {
     currentYear.textContent = new Date().getFullYear();
@@ -15,8 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (backToTopButton) {
     backToTopButton.addEventListener('click', () => {
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'instant' : 'smooth' });
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion.matches ? 'instant' : 'smooth' });
       backToTopButton.blur();
     });
 
@@ -74,20 +105,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const ketupatColors = ['#e7bd53', '#0e6a43', '#d93633', '#fff3cc'];
     const fragments = [];
     let completedFragments = 0;
+    let burstFinished = false;
+    let fallbackTimer;
 
     const finishBurst = () => {
-      if (completedFragments !== fragmentCount) return;
+      if (burstFinished || completedFragments !== fragmentCount) return;
+      burstFinished = true;
+      window.clearTimeout(fallbackTimer);
       fragments.forEach((fragment) => fragment.remove());
       link.classList.remove('is-broken');
       link.classList.add('is-reforming');
       link.dataset.shattered = 'false';
 
+      let reformTimer;
       const finishReforming = (event) => {
-        if (event.animationName !== 'reform') return;
+        if (event && event.animationName !== 'reform') return;
+        window.clearTimeout(reformTimer);
         link.classList.remove('is-reforming');
         link.removeEventListener('animationend', finishReforming);
       };
       link.addEventListener('animationend', finishReforming);
+      reformTimer = window.setTimeout(finishReforming, 450);
     };
 
     for (let i = 0; i < fragmentCount; i++) {
@@ -108,6 +146,11 @@ document.addEventListener('DOMContentLoaded', () => {
       ketupatBurstLayer.appendChild(fragment);
       fragments.push(fragment);
     }
+
+    fallbackTimer = window.setTimeout(() => {
+      completedFragments = fragmentCount;
+      finishBurst();
+    }, 900);
   }
 
   const profileImage = document.querySelector('.profile-image');
@@ -133,11 +176,13 @@ document.addEventListener('DOMContentLoaded', () => {
       item.classList.add('is-celebrating');
     });
 
-    ramadanScene.addEventListener('animationend', (event) => {
+    const clearCelebration = (event) => {
       if (event.target.classList.contains('is-celebrating')) {
         event.target.classList.remove('is-celebrating');
       }
-    });
+    };
+    ramadanScene.addEventListener('animationend', clearCelebration);
+    ramadanScene.addEventListener('animationcancel', clearCelebration);
   }
 
   navLinks.forEach((link) => {
@@ -169,11 +214,13 @@ document.addEventListener('DOMContentLoaded', () => {
       skill.classList.add('is-building');
     });
 
-    skills.addEventListener('animationend', (event) => {
+    const clearSkillAnimation = (event) => {
       if (event.target.classList.contains('is-building')) {
         event.target.classList.remove('is-building');
       }
-    });
+    };
+    skills.addEventListener('animationend', clearSkillAnimation);
+    skills.addEventListener('animationcancel', clearSkillAnimation);
   }
 
   if (pesanInput && charCount) {

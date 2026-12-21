@@ -31,7 +31,7 @@ const server = createServer(async (request, response) => {
   }
 
   if (pathname === '/') {
-    pathname = '/indexp2.html';
+    pathname = '/index.html';
   }
 
   const segments = pathname.split(/[\\/]+/).filter(Boolean);
