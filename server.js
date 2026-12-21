@@ -1,0 +1,82 @@
+const { createServer } = require('node:http');
+const { realpath, readFile, stat } = require('node:fs/promises');
+const path = require('node:path');
+
+const rootDirectory = __dirname;
+const mimeTypes = {
+  '.css': 'text/css; charset=utf-8',
+  '.html': 'text/html; charset=utf-8',
+  '.jpeg': 'image/jpeg',
+  '.jpg': 'image/jpeg',
+  '.js': 'text/javascript; charset=utf-8',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp'
+};
+
+const server = createServer(async (request, response) => {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    response.writeHead(405, { Allow: 'GET, HEAD' });
+    response.end('Method not allowed');
+    return;
+  }
+
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+  } catch {
+    response.writeHead(400);
+    response.end('Bad request');
+    return;
+  }
+
+  if (pathname === '/') {
+    pathname = '/indexp2.html';
+  }
+
+  const segments = pathname.split(/[\\/]+/).filter(Boolean);
+  if (segments.some((segment) => segment.startsWith('.'))) {
+    response.writeHead(404);
+    response.end('Not found');
+    return;
+  }
+
+  const requestedPath = path.resolve(rootDirectory, ...segments);
+  if (!requestedPath.startsWith(`${rootDirectory}${path.sep}`)) {
+    response.writeHead(404);
+    response.end('Not found');
+    return;
+  }
+
+  try {
+    const filePath = await realpath(requestedPath);
+    if (!filePath.startsWith(`${rootDirectory}${path.sep}`) || !(await stat(filePath)).isFile()) {
+      response.writeHead(404);
+      response.end('Not found');
+      return;
+    }
+
+    const content = request.method === 'HEAD' ? null : await readFile(filePath);
+    response.writeHead(200, {
+      'Cache-Control': 'no-cache',
+      'Content-Length': (await stat(filePath)).size,
+      'Content-Type': mimeTypes[path.extname(filePath).toLowerCase()] || 'application/octet-stream'
+    });
+    response.end(content);
+  } catch (error) {
+    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') {
+      response.writeHead(404);
+      response.end('Not found');
+      return;
+    }
+
+    console.error('Failed to serve request:', error);
+    response.writeHead(500);
+    response.end('Internal server error');
+  }
+});
+
+const port = Number(process.env.PORT) || 3000;
+server.listen(port, '127.0.0.1', () => {
+  console.log(`Portfolio ready at http://127.0.0.1:${port}`);
+});
