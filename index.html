@@ -8,9 +8,10 @@
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('portfolio-theme');
-        var theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        var theme = localStorage.getItem('portfolio-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        var motion = localStorage.getItem('portfolio-motion') || 'high';
         document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.motion = motion;
         document.documentElement.style.colorScheme = theme;
       } catch (_) {}
     })();
@@ -199,36 +200,45 @@
     </div>
   </section>
 
-  <!-- Timeline Perjalanan Belajar - tambahkan/kurangi item .timeline-item sesuai kebutuhan -->
+  <!-- Timeline Perjalanan Belajar -->
   <section class="content timeline-section" id="perjalanan">
     <h2>Perjalanan Belajar</h2>
-    <p class="subtitle">Tonggak perkembangan akademik dan kemampuan saya</p>
+    <p class="subtitle">Perjalan menajadi "Seseorang"</p>
 
     <div class="timeline lego-timeline" aria-label="Timeline perjalanan belajar">
       <article class="timeline-item">
         <div class="timeline-node" aria-hidden="true"><span>01</span></div>
         <div class="timeline-card">
-          <span class="timeline-year">2026</span>
-          <h3>Memulai Studi Informatika</h3>
-          <p>Mulai mempelajari pemrograman dasar dan fondasi web sebagai mahasiswa semester 1.</p>
+          <span class="timeline-year">2024</span>
+          <h3>Tertarik dan Belajar Otodidak</h3>
+          <p>Mulai belajar fundamental dan perkenalan ke dunia pemograman namun hanya beberapa bulan saja dan berenti</p>
         </div>
       </article>
 
       <article class="timeline-item">
         <div class="timeline-node" aria-hidden="true"><span>02</span></div>
         <div class="timeline-card">
-          <span class="timeline-year">Sekarang</span>
-          <h3>Membangun Portofolio Web</h3>
-          <p>Mendalami HTML, CSS, JavaScript, desain antarmuka, dan pola interaksi yang menarik.</p>
+          <span class="timeline-year">2025</span>
+          <h3>Kembalinya Semangat dan Penasaran</h3>
+          <p>Didukung oleh seorang guru yang saya banggakan yang membuat saya bisa berkembang dan penasaran akan dunia informatika</p>
         </div>
       </article>
 
       <article class="timeline-item">
         <div class="timeline-node" aria-hidden="true"><span>03</span></div>
         <div class="timeline-card">
+          <span class="timeline-year">sekarang</span>
+          <h3>Fokus belajar dan Menemukan Target</h3>
+          <p>Sekarang belajar tentang fundamental dari Front-End lebih tepatnya HTML, CSS, dan JavaScript, tidak hanya itu saya sekarang juga belajar beberapa fundamental Back-End seperti Laragon, dan MyPhp</p>
+        </div>
+      </article>
+
+      <article class="timeline-item">
+        <div class="timeline-node" aria-hidden="true"><span>04</span></div>
+        <div class="timeline-card">
           <span class="timeline-year">Target</span>
-          <h3>Menjadi Pengembang Front-End</h3>
-          <p>Terus berlatih membangun antarmuka responsif, aksesibel, dan mudah digunakan.</p>
+          <h3>Double-Stack atau AI Engineer?</h3>
+          <p>Meskipun sekarang saya sedang belajar pembuatan website dan data base namun saya juga ingin dan penasaran akan AI Engineer ini, dalam dasar sama sekali belum saya pelajari namun hal ini untuk diri saya besok</p>
         </div>
       </article>
     </div>
@@ -319,6 +329,24 @@
           <input type="checkbox" id="darkModeToggle" role="switch" aria-label="Mode gelap">
           <span class="theme-switch-track" aria-hidden="true"><span></span></span>
         </label>
+
+        <fieldset class="motion-setting">
+          <legend>Skala Grafik Animasi</legend>
+          <div class="motion-options">
+            <label>
+              <input type="radio" name="motionScale" value="high" checked>
+              <span><strong>Tinggi</strong><small>100% animasi</small></span>
+            </label>
+            <label>
+              <input type="radio" name="motionScale" value="medium">
+              <span><strong>Sedang</strong><small>75% animasi</small></span>
+            </label>
+            <label>
+              <input type="radio" name="motionScale" value="low">
+              <span><strong>Rendah</strong><small>50% animasi</small></span>
+            </label>
+          </div>
+        </fieldset>
       </div>
     </div>
 

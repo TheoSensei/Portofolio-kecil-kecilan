@@ -14,6 +14,37 @@ document.addEventListener('DOMContentLoaded', () => {
   const settingsPanel = document.getElementById('settingsPanel');
   const darkModeToggle = document.getElementById('darkModeToggle');
   const themeStatusText = document.getElementById('themeStatusText');
+  const motionScaleInputs = document.querySelectorAll('input[name="motionScale"]');
+
+  const applyMotionScale = (scale) => {
+    const safeScale = ['high', 'medium', 'low'].includes(scale) ? scale : 'high';
+    document.documentElement.dataset.motion = safeScale;
+    motionScaleInputs.forEach((input) => {
+      input.checked = input.value === safeScale;
+    });
+  };
+
+  const getMotionDuration = (duration) => {
+    const scale = document.documentElement.dataset.motion;
+    return Math.round(duration * (scale === 'medium' ? 0.75 : scale === 'low' ? 0.5 : 1));
+  };
+
+  let savedMotion = null;
+  try {
+    savedMotion = localStorage.getItem('portfolio-motion');
+  } catch (_) {}
+
+  applyMotionScale(savedMotion || 'high');
+
+  motionScaleInputs.forEach((input) => {
+    input.addEventListener('change', () => {
+      if (!input.checked) return;
+      applyMotionScale(input.value);
+      try {
+        localStorage.setItem('portfolio-motion', input.value);
+      } catch (_) {}
+    });
+  });
 
   const applyTheme = (isDark) => {
     const theme = isDark ? 'dark' : 'light';
@@ -39,8 +70,17 @@ document.addEventListener('DOMContentLoaded', () => {
   if (settingsToggle && settingsPanel) {
     settingsToggle.addEventListener('click', () => {
       const isOpen = settingsToggle.getAttribute('aria-expanded') === 'true';
+
+      settingsToggle.classList.remove('is-pressing', 'is-pressed');
+      void settingsToggle.offsetWidth;
+      settingsToggle.classList.add('is-pressing', 'is-pressed');
+
       settingsToggle.setAttribute('aria-expanded', String(!isOpen));
       settingsPanel.hidden = isOpen;
+
+      window.setTimeout(() => {
+        settingsToggle.classList.remove('is-pressing', 'is-pressed');
+      }, getMotionDuration(320));
     });
 
     document.addEventListener('click', (event) => {
@@ -89,7 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
           delay = 450;
         }
 
-        window.setTimeout(animateTypewriter, delay);
+        window.setTimeout(animateTypewriter, getMotionDuration(delay));
       };
 
       typewriter.textContent = '';
@@ -157,7 +197,11 @@ document.addEventListener('DOMContentLoaded', () => {
     link.classList.remove('is-reforming');
     link.classList.add('is-broken');
 
-    const fragmentCount = 8;
+    const fragmentCount = document.documentElement.dataset.motion === 'low'
+      ? 4
+      : document.documentElement.dataset.motion === 'medium'
+        ? 6
+        : 8;
     const ketupatColors = ['#e7bd53', '#0e6a43', '#d93633', '#fff3cc'];
     const fragments = [];
     let completedFragments = 0;
@@ -181,7 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
         link.removeEventListener('animationend', finishReforming);
       };
       link.addEventListener('animationend', finishReforming);
-      reformTimer = window.setTimeout(finishReforming, 450);
+      reformTimer = window.setTimeout(finishReforming, getMotionDuration(450));
     };
 
     for (let i = 0; i < fragmentCount; i++) {
@@ -206,7 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
     fallbackTimer = window.setTimeout(() => {
       completedFragments = fragmentCount;
       finishBurst();
-    }, 900);
+    }, getMotionDuration(900));
   }
 
   const profileImage = document.querySelector('.profile-image');
@@ -246,18 +290,26 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   navLinks.forEach((link) => {
-    link.addEventListener('click', (event) => {
-      navLinks.forEach((item) => item.classList.remove('is-active'));
-      link.classList.add('is-active');
+    link.addEventListener('click', () => {
+      navLinks.forEach((item) => item.classList.remove('is-active', 'is-pressing'));
+      link.classList.add('is-active', 'is-pressing');
+
+      window.setTimeout(() => {
+        link.classList.remove('is-pressing');
+      }, getMotionDuration(280));
 
       if (statusText) {
         statusText.textContent = 'Aktif: ' + link.textContent.trim();
       }
 
-      const href = link.getAttribute('href');
-      if (!href || href.startsWith('#')) {
-        legoKetupatBurst(link);
-      }
+      legoKetupatBurst(link);
+    });
+
+    link.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      link.classList.remove('is-pressing');
+      void link.offsetWidth;
+      link.classList.add('is-pressing');
     });
   });
 
@@ -348,8 +400,17 @@ document.addEventListener('DOMContentLoaded', () => {
         if (sendButton) sendButton.classList.remove('is-sent');
         if (sendLabel) sendLabel.textContent = originalLabel;
         if (sendIcon) sendIcon.textContent = '➤';
-      }, 1800);
-      }, 520);
+      }, getMotionDuration(1800));
+      }, getMotionDuration(520));
     });
   }
 });
+
+(function () {
+      try {
+        var saved = localStorage.getItem('portfolio-theme');
+        var theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      } catch (_) {}
+    })();
