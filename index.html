@@ -268,17 +268,17 @@
         <p class="subtitle">Silakan isi form berikut untuk berdiskusi atau menyapa</p>
       </div>
 
-      <form id="contactForm" class="kontak-card">
+      <form id="contactForm" class="kontak-card" action="pesan-database.php" method="post">
         <div class="form-grid">
           <label class="form-field">
             <span class="field-label">Nama Lengkap</span>
-            <input type="text" id="nama" placeholder="Masukkan Nama Anda" required>
+            <input type="text" id="nama" name="nama" maxlength="100" placeholder="Masukkan Nama Anda" required>
           </label>
 
           <label class="form-field">
             <span class="field-label">Email</span>
             <div class="input-with-icon">
-              <input type="email" id="email" placeholder="Masukkan Email Anda" inputmode="email" required>
+              <input type="email" id="email" name="email" maxlength="100" placeholder="Masukkan Email Anda" inputmode="email" required>
             </div>
           </label>
         </div>

@@ -363,45 +363,69 @@ document.addEventListener('DOMContentLoaded', () => {
     const sendIcon = sendButton?.querySelector('.send-icon');
     const originalLabel = sendLabel?.textContent || 'Kirim Pesan';
 
-    contactForm.addEventListener('submit', (event) => {
+    contactForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (sendButton?.disabled) return;
 
-      const nama = document.getElementById('nama')?.value.trim() || 'Teman';
       contactForm.classList.add('contact-form-loading');
       if (sendButton) {
-      sendButton.disabled = true;
-      sendButton.setAttribute('aria-busy', 'true');
-      sendButton.classList.remove('is-sent');
-      sendButton.classList.add('is-sending');
+        sendButton.disabled = true;
+        sendButton.setAttribute('aria-busy', 'true');
+        sendButton.classList.remove('is-sent');
+        sendButton.classList.add('is-sending');
       }
-      if (sendLabel) sendLabel.textContent = 'Menyiapkan...';
+      if (sendLabel) sendLabel.textContent = 'Mengirim...';
       if (sendIcon) sendIcon.textContent = '';
       if (formMessage) formMessage.classList.remove('is-updated');
 
-      window.setTimeout(() => {
-      contactForm.classList.remove('contact-form-loading');
-      if (sendButton) {
-        sendButton.classList.remove('is-sending');
-        sendButton.classList.add('is-sent');
-        sendButton.removeAttribute('aria-busy');
-        sendButton.disabled = false;
-      }
-      if (sendLabel) sendLabel.textContent = 'Terkirim!';
-      if (sendIcon) sendIcon.textContent = '✓';
-      if (formMessage) {
-        formMessage.textContent = `Terima kasih, ${nama}! Pesan kamu sudah tercatat.`;
-        formMessage.classList.add('is-updated');
-      }
-      contactForm.reset();
-      if (charCount) charCount.textContent = '0/300 karakter';
+      try {
+        const response = await fetch(contactForm.action, {
+          method: 'POST',
+          body: new FormData(contactForm),
+          headers: { Accept: 'application/json' }
+        });
+        if (!response.headers.get('content-type')?.includes('application/json')) {
+          throw new Error('PHP tidak aktif. Buka situs melalui Apache Laragon.');
+        }
+        const result = await response.json();
 
-      window.setTimeout(() => {
-        if (sendButton) sendButton.classList.remove('is-sent');
+        if (!response.ok || result.status !== 'sukses') {
+          throw new Error(result.message || 'Pesan gagal disimpan.');
+        }
+
+        if (sendButton) sendButton.classList.add('is-sent');
+        if (sendLabel) sendLabel.textContent = 'Terkirim!';
+        if (sendIcon) sendIcon.textContent = '✓';
+        if (formMessage) {
+          formMessage.textContent = result.message;
+          formMessage.classList.add('is-updated');
+        }
+        contactForm.reset();
+        if (charCount) charCount.textContent = '0/300 karakter';
+
+        window.setTimeout(() => {
+          if (sendButton) sendButton.classList.remove('is-sent');
+          if (sendLabel) sendLabel.textContent = originalLabel;
+          if (sendIcon) sendIcon.textContent = '➤';
+        }, getMotionDuration(1800));
+      } catch (error) {
+        if (formMessage) {
+          formMessage.textContent = error instanceof TypeError
+            ? 'Tidak dapat menghubungi server PHP. Pastikan Apache Laragon aktif.'
+            : error instanceof Error
+              ? error.message
+              : 'Pesan gagal dikirim. Silakan coba lagi.';
+        }
         if (sendLabel) sendLabel.textContent = originalLabel;
         if (sendIcon) sendIcon.textContent = '➤';
-      }, getMotionDuration(1800));
-      }, getMotionDuration(520));
+      } finally {
+        contactForm.classList.remove('contact-form-loading');
+        if (sendButton) {
+          sendButton.classList.remove('is-sending');
+          sendButton.removeAttribute('aria-busy');
+          sendButton.disabled = false;
+        }
+      }
     });
   }
 });

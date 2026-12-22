@@ -34,6 +34,12 @@ const server = createServer(async (request, response) => {
     pathname = '/index.html';
   }
 
+  if (path.extname(pathname).toLowerCase() === '.php') {
+    response.writeHead(501, { 'Content-Type': 'text/plain; charset=utf-8' });
+    response.end('PHP must be run through Laragon Apache.');
+    return;
+  }
+
   const segments = pathname.split(/[\\/]+/).filter(Boolean);
   if (segments.some((segment) => segment.startsWith('.'))) {
     response.writeHead(404);
