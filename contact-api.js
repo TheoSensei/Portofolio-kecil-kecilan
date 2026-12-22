@@ -1,6 +1,8 @@
 const { MongoClient } = require('mongodb');
 
 const MAX_BODY_BYTES = 16 * 1024;
+const DATABASE_SELECTION_TIMEOUT_MS = 5000;
+const EMAIL_REQUEST_TIMEOUT_MS = 5000;
 let clientPromise;
 const resendEndpoint = 'https://api.resend.com/emails';
 
@@ -54,7 +56,9 @@ function getClient() {
   }
 
   if (!clientPromise) {
-    const client = new MongoClient(uri);
+    const client = new MongoClient(uri, {
+      serverSelectionTimeoutMS: DATABASE_SELECTION_TIMEOUT_MS
+    });
     clientPromise = client.connect().catch((error) => {
       clientPromise = undefined;
       throw error;
@@ -88,6 +92,7 @@ async function sendNotification({ nama, email, pesan }) {
       Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
       'Content-Type': 'application/json'
     },
+    signal: AbortSignal.timeout(EMAIL_REQUEST_TIMEOUT_MS),
     body: JSON.stringify({
       from: process.env.RESEND_FROM_EMAIL || 'Portfolio <onboarding@resend.dev>',
       to: [process.env.CONTACT_EMAIL_TO],
@@ -170,10 +175,13 @@ async function handleContact(request, response) {
       return;
     }
 
+    const isDatabaseUnavailable = error instanceof Error && error.name === 'MongoServerSelectionError';
     console.error('Gagal menyimpan pesan kontak:', error instanceof Error ? error.name : 'Unknown error');
-    sendJson(response, 500, {
+    sendJson(response, isDatabaseUnavailable ? 503 : 500, {
       status: 'error',
-      message: 'Pesan gagal disimpan. Periksa konfigurasi koneksi MongoDB Atlas.'
+      message: isDatabaseUnavailable
+        ? 'Database sedang tidak dapat dihubungi. Periksa koneksi MongoDB Atlas dan coba lagi.'
+        : 'Pesan gagal disimpan. Periksa konfigurasi MongoDB Atlas.'
     });
   }
 }

@@ -88,7 +88,32 @@ const server = createServer(async (request, response) => {
   }
 });
 
-const port = Number(process.env.PORT) || 3000;
-server.listen(port, '127.0.0.1', () => {
-  console.log(`Portfolio ready at http://127.0.0.1:${port}`);
-});
+const requestedPort = Number(process.env.PORT) || 3000;
+const canSelectFallbackPort = !process.env.PORT;
+
+function listen(port) {
+  const onListening = () => {
+    server.removeListener('error', onError);
+    console.log(`Portfolio ready at http://127.0.0.1:${port}`);
+  };
+
+  const onError = (error) => {
+    server.removeListener('listening', onListening);
+    server.removeListener('error', onError);
+
+    if (error.code === 'EADDRINUSE' && canSelectFallbackPort && port < requestedPort + 20) {
+      console.warn(`Port ${port} is already in use; trying ${port + 1}.`);
+      listen(port + 1);
+      return;
+    }
+
+    console.error(`Could not start portfolio server on port ${port}:`, error.message);
+    process.exitCode = 1;
+  };
+
+  server.once('error', onError);
+  server.once('listening', onListening);
+  server.listen(port, '127.0.0.1');
+}
+
+listen(requestedPort);

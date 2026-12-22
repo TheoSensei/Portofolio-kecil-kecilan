@@ -382,7 +382,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const response = await fetch(contactForm.action, {
           method: 'POST',
           body: new URLSearchParams(new FormData(contactForm)),
-          headers: { Accept: 'application/json' }
+          headers: { Accept: 'application/json' },
+          signal: AbortSignal.timeout(15000)
         });
         if (!response.headers.get('content-type')?.includes('application/json')) {
           throw new Error('Server kontak tidak memberikan respons yang valid.');
@@ -410,11 +411,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }, getMotionDuration(1800));
       } catch (error) {
         if (formMessage) {
-          formMessage.textContent = error instanceof TypeError
-            ? 'Tidak dapat menghubungi server. Silakan coba lagi.'
-            : error instanceof Error
-              ? error.message
-              : 'Pesan gagal dikirim. Silakan coba lagi.';
+          formMessage.textContent = error instanceof Error && error.name === 'TimeoutError'
+            ? 'Server terlalu lama merespons. Periksa koneksi MongoDB Atlas dan log API di Vercel.'
+            : error instanceof TypeError
+              ? 'Tidak dapat menghubungi server. Silakan coba lagi.'
+              : error instanceof Error
+                ? error.message
+                : 'Pesan gagal dikirim. Silakan coba lagi.';
         }
         if (sendLabel) sendLabel.textContent = originalLabel;
         if (sendIcon) sendIcon.textContent = '➤';

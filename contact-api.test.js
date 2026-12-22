@@ -141,3 +141,33 @@ test('reports an email provider rejection', async () => {
     else process.env.CONTACT_EMAIL_TO = originalRecipient;
   }
 });
+
+test('uses a bounded timeout for email requests', async () => {
+  const originalFetch = global.fetch;
+  const originalApiKey = process.env.RESEND_API_KEY;
+  const originalRecipient = process.env.CONTACT_EMAIL_TO;
+  process.env.RESEND_API_KEY = 'test-api-key';
+  process.env.CONTACT_EMAIL_TO = 'owner@example.com';
+  let requestSignal;
+  global.fetch = async (_url, options) => {
+    requestSignal = options.signal;
+    return { ok: true, status: 200 };
+  };
+
+  try {
+    await sendNotification({
+      nama: 'Test',
+      email: 'test@example.com',
+      pesan: 'Pesan uji'
+    });
+  } finally {
+    global.fetch = originalFetch;
+    if (originalApiKey === undefined) delete process.env.RESEND_API_KEY;
+    else process.env.RESEND_API_KEY = originalApiKey;
+    if (originalRecipient === undefined) delete process.env.CONTACT_EMAIL_TO;
+    else process.env.CONTACT_EMAIL_TO = originalRecipient;
+  }
+
+  assert.ok(requestSignal instanceof AbortSignal);
+  assert.equal(requestSignal.aborted, false);
+});
