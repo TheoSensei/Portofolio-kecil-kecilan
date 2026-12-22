@@ -1,6 +1,7 @@
 const { createServer } = require('node:http');
 const { realpath, readFile, stat } = require('node:fs/promises');
 const path = require('node:path');
+const { handleContact } = require('./contact-api');
 
 const rootDirectory = __dirname;
 const mimeTypes = {
@@ -15,12 +16,6 @@ const mimeTypes = {
 };
 
 const server = createServer(async (request, response) => {
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
-    response.writeHead(405, { Allow: 'GET, HEAD' });
-    response.end('Method not allowed');
-    return;
-  }
-
   let pathname;
   try {
     pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
@@ -30,13 +25,24 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  if (pathname === '/api/pesan') {
+    await handleContact(request, response);
+    return;
+  }
+
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    response.writeHead(405, { Allow: 'GET, HEAD' });
+    response.end('Method not allowed');
+    return;
+  }
+
   if (pathname === '/') {
     pathname = '/index.html';
   }
 
   if (path.extname(pathname).toLowerCase() === '.php') {
-    response.writeHead(501, { 'Content-Type': 'text/plain; charset=utf-8' });
-    response.end('PHP must be run through Laragon Apache.');
+    response.writeHead(404);
+    response.end('Not found');
     return;
   }
 

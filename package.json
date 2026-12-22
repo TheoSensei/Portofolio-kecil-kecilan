@@ -2,9 +2,16 @@
   "name": "portfolio-ramadan",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
-    "dev": "node server.js",
-    "start": "node server.js",
-    "check": "node --check server.js && node --check java.js"
+    "dev": "node --env-file-if-exists=.env server.js",
+    "start": "node --env-file-if-exists=.env server.js",
+    "check": "node --check server.js && node --check java.js && node --check contact-api.js && node --check api/pesan.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "mongodb": "^8.0.0"
   }
 }

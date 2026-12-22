@@ -381,11 +381,11 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const response = await fetch(contactForm.action, {
           method: 'POST',
-          body: new FormData(contactForm),
+          body: new URLSearchParams(new FormData(contactForm)),
           headers: { Accept: 'application/json' }
         });
         if (!response.headers.get('content-type')?.includes('application/json')) {
-          throw new Error('PHP tidak aktif. Buka situs melalui Apache Laragon.');
+          throw new Error('Server kontak tidak memberikan respons yang valid.');
         }
         const result = await response.json();
 
@@ -394,7 +394,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (sendButton) sendButton.classList.add('is-sent');
-        if (sendLabel) sendLabel.textContent = 'Terkirim!';
+        if (sendLabel) sendLabel.textContent = result.notification === 'gagal' ? 'Tersimpan' : 'Terkirim!';
         if (sendIcon) sendIcon.textContent = '✓';
         if (formMessage) {
           formMessage.textContent = result.message;
@@ -411,7 +411,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch (error) {
         if (formMessage) {
           formMessage.textContent = error instanceof TypeError
-            ? 'Tidak dapat menghubungi server PHP. Pastikan Apache Laragon aktif.'
+            ? 'Tidak dapat menghubungi server. Silakan coba lagi.'
             : error instanceof Error
               ? error.message
               : 'Pesan gagal dikirim. Silakan coba lagi.';
