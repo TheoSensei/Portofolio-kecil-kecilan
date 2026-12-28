@@ -1,6 +1,7 @@
 const { createServer } = require('node:http');
 const { realpath, readFile, stat } = require('node:fs/promises');
 const path = require('node:path');
+const { handleContact } = require('./contact-api');
 
 const rootDirectory = __dirname;
 const mimeTypes = {
@@ -15,12 +16,6 @@ const mimeTypes = {
 };
 
 const server = createServer(async (request, response) => {
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
-    response.writeHead(405, { Allow: 'GET, HEAD' });
-    response.end('Method not allowed');
-    return;
-  }
-
   let pathname;
   try {
     pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
@@ -30,8 +25,25 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  if (pathname === '/api/pesan') {
+    await handleContact(request, response);
+    return;
+  }
+
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    response.writeHead(405, { Allow: 'GET, HEAD' });
+    response.end('Method not allowed');
+    return;
+  }
+
   if (pathname === '/') {
     pathname = '/index.html';
+  }
+
+  if (path.extname(pathname).toLowerCase() === '.php') {
+    response.writeHead(404);
+    response.end('Not found');
+    return;
   }
 
   const segments = pathname.split(/[\\/]+/).filter(Boolean);
@@ -76,7 +88,32 @@ const server = createServer(async (request, response) => {
   }
 });
 
-const port = Number(process.env.PORT) || 3000;
-server.listen(port, '127.0.0.1', () => {
-  console.log(`Portfolio ready at http://127.0.0.1:${port}`);
-});
+const requestedPort = Number(process.env.PORT) || 3000;
+const canSelectFallbackPort = !process.env.PORT;
+
+function listen(port) {
+  const onListening = () => {
+    server.removeListener('error', onError);
+    console.log(`Portfolio ready at http://127.0.0.1:${port}`);
+  };
+
+  const onError = (error) => {
+    server.removeListener('listening', onListening);
+    server.removeListener('error', onError);
+
+    if (error.code === 'EADDRINUSE' && canSelectFallbackPort && port < requestedPort + 20) {
+      console.warn(`Port ${port} is already in use; trying ${port + 1}.`);
+      listen(port + 1);
+      return;
+    }
+
+    console.error(`Could not start portfolio server on port ${port}:`, error.message);
+    process.exitCode = 1;
+  };
+
+  server.once('error', onError);
+  server.once('listening', onListening);
+  server.listen(port, '127.0.0.1');
+}
+
+listen(requestedPort);
