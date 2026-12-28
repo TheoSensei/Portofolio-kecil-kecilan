@@ -414,3 +414,13 @@ document.addEventListener('DOMContentLoaded', () => {
         document.documentElement.style.colorScheme = theme;
       } catch (_) {}
     })();
+
+    (function () {
+      try {
+        var theme = localStorage.getItem('portfolio-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        var motion = localStorage.getItem('portfolio-motion') || 'high';
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.motion = motion;
+        document.documentElement.style.colorScheme = theme;
+      } catch (_) {}
+    })();
